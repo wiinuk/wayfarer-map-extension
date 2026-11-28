@@ -21,7 +21,7 @@ type KnownAttributeNameAndType<
     : TPropertyName extends "htmlFor"
       ? { name: "for"; type: string }
       : KnownElementTagNameMap[TTagName][TPropertyName] extends
-              string | boolean | number
+              string | boolean | number | null
         ? {
               name: TPropertyName;
               type: KnownElementTagNameMap[TTagName][TPropertyName];

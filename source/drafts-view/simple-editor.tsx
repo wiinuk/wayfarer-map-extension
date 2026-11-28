@@ -302,13 +302,15 @@ function hasUserChange(update: ViewUpdate) {
 }
 
 export function createSimpleEditor(options: SimpleEditorOptions) {
-    const editorShell = document.createElement("div");
-    editorShell.className = classNames["action-editor"];
-    const actionMenu = document.createElement("div");
-    actionMenu.className = classNames["action-menu"];
-    actionMenu.hidden = true;
-    actionMenu.setAttribute("role", "group");
-    actionMenu.setAttribute("aria-label", "一致箇所のアクション");
+    const editorShell = <div class={classNames["action-editor"]}></div>;
+    const actionMenu = (
+        <div
+            class={classNames["action-menu"]}
+            hidden
+            role="group"
+            aria-label="一致箇所のアクション"
+        ></div>
+    );
     editorShell.append(actionMenu);
 
     let actionMatches: ActionMatchRange[] = [];
@@ -384,19 +386,26 @@ export function createSimpleEditor(options: SimpleEditorOptions) {
         actionMenu.replaceChildren();
 
         activeMatches.forEach((match, index) => {
-            const label = document.createElement("span");
-            label.className = classNames["action-menu-label"];
-            label.textContent = `${activeMatches.length > 1 ? `${index + 1}. ` : ""}${match.action.description}`;
+            const label = (
+                <span
+                    class={classNames["action-menu-label"]}
+                >{`${activeMatches.length > 1 ? `${index + 1}. ` : ""}${match.action.description}`}</span>
+            );
 
-            const matchedText = document.createElement("small");
-            matchedText.className = classNames["action-menu-match"];
-            matchedText.textContent = `“${match.text}”`;
+            const matchedText = (
+                <small class={classNames["action-menu-match"]}>
+                    “{match.text}”
+                </small>
+            );
 
             if (!match.command) {
-                const unavailable = document.createElement("button");
-                unavailable.type = "button";
-                unavailable.className = classNames["action-menu-item"];
-                unavailable.disabled = true;
+                const unavailable = (
+                    <button
+                        type="button"
+                        class={classNames["action-menu-item"]}
+                        disabled
+                    ></button>
+                );
                 label.textContent += " — 実行できません";
                 unavailable.append(label, matchedText);
                 actionMenu.append(unavailable);
@@ -404,7 +413,7 @@ export function createSimpleEditor(options: SimpleEditorOptions) {
             }
 
             if (match.command.type === "open-link") {
-                const link = document.createElement("a");
+                const link = (<a></a>) as HTMLAnchorElement;
                 try {
                     const url = new URL(match.command.url, document.baseURI);
                     if (
@@ -423,19 +432,25 @@ export function createSimpleEditor(options: SimpleEditorOptions) {
                     link.append(label, matchedText);
                 } catch (reason) {
                     options.handleAsyncError(reason);
-                    const unavailable = document.createElement("button");
-                    unavailable.type = "button";
-                    unavailable.className = classNames["action-menu-item"];
-                    unavailable.disabled = true;
+                    const unavailable = (
+                        <button
+                            type="button"
+                            class={classNames["action-menu-item"]}
+                            disabled
+                        ></button>
+                    );
                     unavailable.append(label, matchedText);
                     actionMenu.append(unavailable);
                     return;
                 }
                 actionMenu.append(link);
             } else {
-                const button = document.createElement("button");
-                button.type = "button";
-                button.className = classNames["action-menu-item"];
+                const button = (
+                    <button
+                        type="button"
+                        class={classNames["action-menu-item"]}
+                    ></button>
+                );
                 button.append(label, matchedText);
                 const command = match.command;
                 button.addEventListener("click", () => {
